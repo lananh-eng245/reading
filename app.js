@@ -156,12 +156,25 @@ const words=()=>{const d=dueW(),kn=Object.keys(S.w).filter(k=>DB[k]);
   main.innerHTML=`<div class="page"><h1>Từ vựng của em</h1><div class="rev">${A.fox()}<div><strong>${d.length?`${d.length} từ cần ôn hôm nay`:kn.length?'Hôm nay không còn từ nào cần ôn':'Em chưa học từ nào'}</strong><p>${kn.length?'Từ làm đúng sẽ quay lại sau 1, 3, 7, 14 rồi 30 ngày. Từ làm sai quay lại ngay.':'Học bài Từ vựng 1 của unit đầu tiên, từ mới sẽ hiện ở đây.'}</p>${kn.length?`<button class="btn" id="rev">${d.length?'Ôn từ ngay':'Ôn thêm 10 từ'}</button>`:'<a class="btn" href="#u1">Đến Unit 1</a>'}</div></div>
   <div class="tools"><input type="search" id="find" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt" aria-label="Tìm từ"><label class="ck"><input type="checkbox" id="all" ${kn.length?'':'checked'}> Hiện cả từ chưa học</label></div><div class="bank" id="bank"></div></div>`;
   const list=()=>{const q=$('#find').value.trim().toLowerCase(),all=$('#all').checked;
-    $('#bank').innerHTML=U.map(u=>{const v=u.v.filter(v=>(all||S.w[v[0]])&&(!q||(v[0]+' '+v[2]).toLowerCase().includes(q)));return v.length?`<h2>${no(u)}. ${esc(u.en)}</h2><ul>${v.map(v=>`<li>${sayB(v[0])}<div><b lang="en">${esc(v[0])}</b> <i>/${esc(v[3])}/</i><br><span class="vi" data-say="${esc(v[0])}">${esc(v[2])}</span></div></li>`).join('')}</ul>`:''}).join('')||'<p>Không tìm thấy từ nào. Thử bật “Hiện cả từ chưa học”.</p>'};
+    $('#bank').innerHTML=U.filter(u=>loc===null||u.s===loc).map(u=>{const v=u.v.filter(v=>(all||S.w[v[0]])&&(!q||(v[0]+' '+v[2]).toLowerCase().includes(q)));return v.length?`<h2>${no(u)}. ${esc(u.en)}</h2><ul>${v.map(v=>`<li>${sayB(v[0])}<div><b lang="en">${esc(v[0])}</b> <i>/${esc(v[3])}/</i><br><span class="vi" data-say="${esc(v[0])}">${esc(v[2])}</span></div></li>`).join('')}</ul>`:''}).join('')||'<p>Không tìm thấy từ nào. Thử bật “Hiện cả từ chưa học”.</p>'};
   $('#find').oninput=list;$('#all').onchange=list;list();
   if($('#rev'))$('#rev').onclick=()=>review(d.length?d.slice(0,10):shuf(kn).slice(0,10))};
+// Thanh trình độ dưới hai nút Lộ trình, Từ vựng: ở lộ trình thì cuộn tới chặng, ở Từ vựng thì lọc từ theo trình độ
+const CAP=[KIN,...ST.keys()].slice(0,ST.length),capB=$('#cap');let loc=null,capT=0;
+capB.innerHTML=CAP.map(k=>`<button type="button" data-cap="${k}" style="--c:${X.GIAY[[3,0,6,2,4,5,7,1][k]]}" aria-label="Trình độ ${k===KIN?'K, Mầm non':ST[k][2]}">${k===KIN?'K':ST[k][2]}</button>`).join('');
+const capO=k=>capB.querySelectorAll('button').forEach(b=>{const o=+b.dataset.cap===k;if(o!==(b.getAttribute('aria-pressed')==='true')||!b.hasAttribute('aria-pressed')){b.setAttribute('aria-pressed',o);if(o&&capB.scrollWidth>capB.clientWidth)capB.scrollLeft=b.offsetLeft-capB.clientWidth/2+b.offsetWidth/2}});
+const dinh=()=>getComputedStyle($('#top')).position==='sticky'?$('#top').offsetHeight:0;
+const capV=()=>{const h=location.hash.slice(1),m=/^[ux](\d+)$/.exec(h);if(h==='words')return capO(loc);if(m&&U[m[1]-1])return capO(U[m[1]-1].s);if(capT>Date.now())return;
+  let k=null;main.querySelectorAll('.stage[data-s]').forEach(x=>{if(x.getBoundingClientRect().top<=dinh()+innerHeight*.35)k=+x.dataset.s});capO(k)};
+const toiCap=(k,em)=>{const x=main.querySelector(`.stage[data-s="${k}"]`);if(!x)return;capO(k);capT=Date.now()+(em?900:150);scrollTo({top:x.getBoundingClientRect().top+scrollY-dinh()+1,behavior:em&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})};
+capB.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.cap;
+  if(location.hash==='#words'){loc=loc===k?null:k;if(loc!==null&&!U.some(u=>u.s===loc&&u.v.some(v=>S.w[v[0]])))$('#all').checked=true;capO(loc);$('#find').oninput()}
+  else if(main.querySelector('.stage[data-s]'))toiCap(k,true);
+  else{route.from=0;history.pushState(null,'','#home');route();toiCap(k)}};
+addEventListener('scroll',()=>requestAnimationFrame(capV),{passive:true});
 const route=keep=>{const h=location.hash.slice(1),m=/^[ux](\d+)$/.exec(h),y=scrollY;const w=h==='words',u=m&&U[m[1]-1];
-  w?words():u?(PH&&h[0]==='x'?xem(u):unit(u)):home();$('#nav-words').toggleAttribute('aria-current',w);$('#nav-home').toggleAttribute('aria-current',!w);stats();drawTrail();rai();document.fonts?.ready.then(rai);
-  if(keep===true)scrollTo(0,y);else{scrollTo(0,0);if(!w&&!u&&route.from){document.querySelector(`a[href="#u${route.from}"]`)?.scrollIntoView({block:'center'})}}route.from=u?u.i+1:0};
+  if(!w)loc=null;w?words():u?(PH&&h[0]==='x'?xem(u):unit(u)):home();$('#nav-words').toggleAttribute('aria-current',w);$('#nav-home').toggleAttribute('aria-current',!w);stats();drawTrail();rai();document.fonts?.ready.then(rai);
+  if(keep===true)scrollTo(0,y);else{scrollTo(0,0);if(!w&&!u&&route.from){document.querySelector(`a[href="#u${route.from}"]`)?.scrollIntoView({block:'center'})}}route.from=u?u.i+1:0;capV()};
 addEventListener('hashchange',()=>{if(!$('#lesson').hidden)close_();route()});
 new ResizeObserver(()=>{drawTrail();if(innerWidth!==rw||main.offsetHeight!==rh)rai()}).observe(main);
 main.addEventListener('load',e=>{if(e.target.matches?.('.pic'))rai()},true);

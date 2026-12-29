@@ -3,7 +3,7 @@
 --act:#2b50d8;--actd:#1c37a0;--onact:#fff;
 --ok:#0f7a50;--okbg:#d5f3e3;--no:#b72d1c;--nobg:#ffe0d9;--mark:#ffe27a;--fox:#f0692c}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.logo,.btn,.num,.w{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.1;margin:0}
 p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -162,3 +162,6 @@ footer{position:relative}
 @media(max-width:600px){#top{gap:0 8px}.stats{gap:9px;font-size:15px}}
 @media(max-width:350px){#top{padding-inline:10px}.stats{font-size:13px;gap:6px}.stats svg{width:16px;height:16px}.logo{font-size:18px}#khoa{width:42px;height:42px}}
 @media(max-width:350px){.trail{--step:12px}}
+#cap{order:4;flex:0 0 100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;position:relative}#cap::-webkit-scrollbar{display:none}
+#cap button{flex:1 0 auto;min-width:38px;min-height:42px;padding:4px;border:2px solid #20233f22;border-radius:13px;background:var(--c);color:#20233f;font:700 16px/1 "Baloo 2",sans-serif}#cap button[aria-pressed=true]{border-color:#20233f;background:#20233f;color:#fff}
+@media(max-width:350px){#cap{gap:3px}#cap button{min-width:33px;font-size:14px;padding:4px 2px}}
